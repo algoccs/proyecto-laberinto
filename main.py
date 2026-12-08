@@ -11,7 +11,7 @@ reloj = time.Clock()
 
 # CLASE PADRE
 class GameSprite(sprite.Sprite):
-    def __init__(self, img, cord_x, cord_y, speed=0):
+    def __init__(self, img:str, cord_x:int, cord_y:int, speed:int=0):
         super().__init__()
         self.image = transform.scale(image.load(img), (60, 60)) # surface
         self.rect = self.image.get_rect()
@@ -25,10 +25,14 @@ class GameSprite(sprite.Sprite):
 class Player(GameSprite):
     def update(self):
         keys = key.get_pressed()
-        if keys[K_d] and self.rect.x <= ANCHO - 60:
+        if keys[K_d] and self.rect.x < ANCHO - self.rect.width:
             self.rect.x += self.speed
-        elif keys[K_a]:
+        if keys[K_a] and self.rect.x >= 0:
             self.rect.x -= self.speed
+        if keys[K_w] and self.rect.y >= 0:
+            self.rect.y -= self.speed
+        if keys[K_s] and self.rect.y < ALTO - self.rect.height:
+            self.rect.y += self.speed
 
 # OBJETOS
 player = Player(PLAYER_IMG, 100, 100, 3) # creacion de player
