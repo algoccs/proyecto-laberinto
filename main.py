@@ -46,18 +46,29 @@ class Enemy(GameSprite):
     def update(self):
         if self.move_right:
             self.rect.x += self.speed # hasta una coord especifica
-            if self.rect.x >= ANCHO - 100:
+            if self.rect.x >= ANCHO - 50:
                 self.move_right = False
         else:
             self.rect.x -= self.speed
-            if self.rect.x <= 0:
+            if self.rect.x <= 400:
                 self.move_right = True
 
+class Wall(GameSprite):
+    def __init__(self, img:str, cord_x:int, cord_y:int, wall_width:int, wall_height:int, speed:int=0):
+        super().__init__(img, cord_x, cord_y, speed)
+        self.width = wall_width
+        self.height = wall_height
+        self.image = transform.scale(image.load(img), (self.width, self.height)) # surface
+
+class Bullet(GameSprite):
+    pass # DESARROLLAR
 
 # OBJETOS
 player = Player(PLAYER_IMG, 100, 100, 3) # creacion de player
-enemy = Enemy(ENEMY_IMG, 0, 400, 5) # creacion de player
+enemy = Enemy(ENEMY_IMG, 400, 200, 5) # creacion de player
 goal = GameSprite(ENEMY_IMG, ANCHO-60, ALTO-60) # creacion de player
+wall_1 = Wall(WALL_IMG, 100, 400, 300, 30)
+wall_2 = Wall(WALL_IMG, 370, 100, 30, 300)
 
 # CICLO PRINCIPAL
 while run:
@@ -69,13 +80,21 @@ while run:
             if e.key == K_SPACE:
                 player.shoot() # LLAMADO AL METODO DE DISPARO
 
-    window.fill(COLOR_FONDO)
+    if not finish: # ESTADO DE JUGABILIDAD
+        window.fill(COLOR_FONDO)
+        wall_1.reset()
+        wall_2.reset()
 
-    player.reset() # Pintar al objeto
-    player.update() # Metodo de reposicionamiento
-    enemy.reset()
-    enemy.update()
-    goal.reset()
+        player.reset() # Pintar al objeto
+        player.update() # Metodo de reposicionamiento
+        enemy.reset()
+        enemy.update()
+        goal.reset()
+
+        if sprite.collide_rect(player, enemy): # True
+            window.fill(BLACK)
+            print('GAME OVER')
+            finish = True
 
     display.update()
     reloj.tick(FPS)
