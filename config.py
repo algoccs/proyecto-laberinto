@@ -9,6 +9,8 @@ WHITE = (255, 255, 255)
 PLAYER_IMG = 'src/game.png' # ruta de la imagen de mi personaje
 ENEMY_IMG = 'src/enemigo.png'
 GOAL_IMG = None
+WALL_IMG = 'src/wall.png'
+BULLET_IMG = None
 
 # VARIABLES DE ESTADO
 run = True
