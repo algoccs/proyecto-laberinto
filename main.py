@@ -1,6 +1,7 @@
 # IMPORTAR LIBRERIA
 from pygame import *
 from config import *
+from random import randint
 init()
 
 # Creacion de la pantalla
@@ -35,7 +36,7 @@ class Player(GameSprite):
             self.rect.y += self.speed
 
     def shoot(self):
-        bala = Bullet(BULLET_IMG, self.rect.centerx + 20, self.rect.top, 3)
+        bala = Bullet(BULLET_IMG, self.rect.centerx + 20, self.rect.top, 10)
         ammo.add(bala)
 
 class Enemy(GameSprite):
@@ -68,7 +69,7 @@ class Bullet(GameSprite):
             self.kill()
 
 # OBJETOS
-player = Player(PLAYER_IMG, 100, 100, 3) # creacion de player
+player = Player(PLAYER_IMG, 20, ALTO - 80, 6) # creacion de player
 enemy = Enemy(ENEMY_IMG, 400, 200, 5) # creacion de player
 goal = GameSprite(ENEMY_IMG, ANCHO-60, ALTO-60) # creacion de player
 wall_1 = Wall(WALL_IMG, 100, 400, 300, 30)
@@ -86,6 +87,12 @@ while run:
         if e.type == KEYDOWN:
             if e.key == K_SPACE:
                 player.shoot() # CREA UNA BALA Y LA AGREGA AL GRUPO
+        if e.type == KEYDOWN:
+            if e.key == K_r:
+                player.rect.x = 20
+                player.rect.y = ALTO -80
+                enemy.rect.x, enemy.rect.y = 400, randint(0, ALTO)
+                finish = False
 
     if not finish: # ESTADO DE JUGABILIDAD
         window.fill(COLOR_FONDO)
@@ -100,12 +107,23 @@ while run:
         ammo.update()
         ammo.draw(window)
 
-        if sprite.collide_rect(player, enemy): # True
-            window.fill(BLACK)
-            print('GAME OVER')
+        if sprite.spritecollide(enemy, ammo, True):
+            enemy.rect.x = -1000
+            enemy.rect.y = -1000
+            window.fill(WHITE)
+        # CONDICIONES PARA DERROTA
+        if sprite.collide_rect(player, enemy) or sprite.collide_rect(player, wall_1) or sprite.collide_rect(player, wall_2): # True
+            gameover = transform.scale(image.load(GAMEOVER_IMG), (ANCHO, ALTO))
+            window.blit(gameover, (0, 0))
             finish = True
 
-    print(ammo)
+        # CONDICION PARA VICTORIA
+        if sprite.collide_rect(player, goal): # True
+            window.fill(BLACK)
+            victory = transform.scale(image.load(VICTORY_IMG), (ANCHO, ALTO))
+            window.blit(victory, (0, 0))
+            finish = True
+
     display.update()
     reloj.tick(FPS)
 

@@ -11,6 +11,8 @@ ENEMY_IMG = 'src/enemigo.png'
 GOAL_IMG = None
 WALL_IMG = 'src/wall.png'
 BULLET_IMG = 'src/bullets.png'
+VICTORY_IMG = 'src/victoria.jpg'
+GAMEOVER_IMG = 'src/gameover.png'
 
 # VARIABLES DE ESTADO
 run = True
