@@ -35,8 +35,8 @@ class Player(GameSprite):
             self.rect.y += self.speed
 
     def shoot(self):
-        print('Pew Pew!')
-        # bala = Bullet(BULLET_IMG, ...)
+        bala = Bullet(BULLET_IMG, self.rect.centerx + 20, self.rect.top, 3)
+        ammo.add(bala)
 
 class Enemy(GameSprite):
     def __init__(self, img:str, cord_x:int, cord_y:int, speed:int=0):
@@ -59,9 +59,13 @@ class Wall(GameSprite):
         self.width = wall_width
         self.height = wall_height
         self.image = transform.scale(image.load(img), (self.width, self.height)) # surface
+        self.rect = self.image.get_rect(topleft=(cord_x, cord_y)) # actualizar
 
 class Bullet(GameSprite):
-    pass # DESARROLLAR
+    def update(self):
+        self.rect.x += self.speed
+        if self.rect.x >= ANCHO - self.rect.w:
+            self.kill()
 
 # OBJETOS
 player = Player(PLAYER_IMG, 100, 100, 3) # creacion de player
@@ -69,6 +73,9 @@ enemy = Enemy(ENEMY_IMG, 400, 200, 5) # creacion de player
 goal = GameSprite(ENEMY_IMG, ANCHO-60, ALTO-60) # creacion de player
 wall_1 = Wall(WALL_IMG, 100, 400, 300, 30)
 wall_2 = Wall(WALL_IMG, 370, 100, 30, 300)
+# CONTENEDOR PARA LAS BALAS
+ammo = sprite.Group()
+
 
 # CICLO PRINCIPAL
 while run:
@@ -78,7 +85,7 @@ while run:
             run = False
         if e.type == KEYDOWN:
             if e.key == K_SPACE:
-                player.shoot() # LLAMADO AL METODO DE DISPARO
+                player.shoot() # CREA UNA BALA Y LA AGREGA AL GRUPO
 
     if not finish: # ESTADO DE JUGABILIDAD
         window.fill(COLOR_FONDO)
@@ -90,12 +97,15 @@ while run:
         enemy.reset()
         enemy.update()
         goal.reset()
+        ammo.update()
+        ammo.draw(window)
 
         if sprite.collide_rect(player, enemy): # True
             window.fill(BLACK)
             print('GAME OVER')
             finish = True
 
+    print(ammo)
     display.update()
     reloj.tick(FPS)
 

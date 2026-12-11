@@ -1,0 +1,6 @@
+1. class Bullet -> evento -> bala
+2. logica de colision para balas/enemigos
+3. condicion victoria/derrota
+4. reinicio
+5. EXTRAS: text/music
+6. PRUEBA
